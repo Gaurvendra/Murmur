@@ -4,25 +4,32 @@
 
 **Hold Fn, speak, and release to type.** Murmur is a native macOS menu bar app for offline dictation. Use it to draft a message, write notes, or fill a text field without switching windows or sending audio to a transcription service.
 
-[**Download for Mac**](https://github.com/Gaurvendra/Murmur/releases/download/v1.3.0/Download-Murmur-1.3.zip) · [All installer files](https://github.com/Gaurvendra/Murmur/releases/tag/v1.3.0) · [Release history](CHANGELOG.md) · [Build from source](#build-from-source)
+[**Download Murmur 1.3 for Mac (.dmg, 4.9 GB)**](https://drive.google.com/uc?export=download&id=1fDG5WKOBKdrYeDLYANNcjeT9EwQN1Y3b) · [All installer files](https://github.com/Gaurvendra/Murmur/releases/tag/v1.3.0) · [Release history](CHANGELOG.md) · [Build from source](#build-from-source)
 
 **Apple silicon · macOS 14 or later · No API key, subscription or runtime downloads**
 
 ## Install
 
-The download above is a small Mac helper. It fetches a **4.88 GB offline installer** in six parts from this release, checks each part and the assembled package, then opens Apple Installer. GitHub limits individual release assets to [under 2 GiB](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas). All three models and the transcription engine are inside the package.
+[**Download Murmur 1.3 for Mac (.dmg, 4.9 GB)**](https://drive.google.com/uc?export=download&id=1fDG5WKOBKdrYeDLYANNcjeT9EwQN1Y3b)
 
-1. Download and unzip **Download-Murmur-1.3.zip** in a writable folder. Allow about 20 GB of free space for download, assembly and installation. The installed app uses about 5.3 GB.
-2. Double-click **Download-Murmur.command**. Keep Terminal open until the installer appears. You can [inspect the helper](Download-Murmur.command) first. If interrupted, run it again in the same folder.
-3. Follow the installer, then open **Applications → Murmur**. Quit any earlier copy before upgrading.
-4. Choose **Allow microphone** and approve the macOS prompt.
-5. Choose **Allow Accessibility → Open System Settings**. Turn on the switch next to **Murmur**. This enables the global Fn shortcut and text insertion. Look for **Ready to dictate**.
+Requires macOS 14 or later and an Apple silicon Mac. The DMG includes the transcription engine and all three Whisper models. After downloading, you can transfer the DMG to an offline Mac and install it there.
 
-The app is locally signed. The installer and helper are not Apple-notarized. macOS may block them. Verify the download and follow [Apple’s instructions for opening trusted apps](https://support.apple.com/en-us/102445) if you choose to proceed. Keep Gatekeeper enabled.
+1. If Google Drive says the file is too large to scan, choose **Download anyway**.
+2. Quit any running copy of Murmur. Open **Murmur-1.3-Offline.dmg**, drag **Murmur** into **Applications**, and open it from Applications.
 
-### Install on a Mac with no internet
+### First launch on macOS
 
-Run the helper on a connected Mac. When Installer opens, quit it and copy **Murmur-1.3.pkg** to the offline Mac using a drive that supports files larger than 4 GB, such as exFAT or APFS. Double-click the package there. Once installed, you can delete the downloaded parts.
+This build is not Apple-notarized. If macOS says it cannot verify the developer or check Murmur for malicious software, dismiss the alert. If you trust the release download, go to **System Settings → Privacy & Security**, scroll to **Security**, choose **Open Anyway** for Murmur, and confirm. This creates an exception for Murmur. If macOS says the app is damaged or will damage your computer, stop. [Apple’s guidance on opening apps safely](https://support.apple.com/en-us/102445)
+
+### Give Murmur permission
+
+1. **Microphone** lets Murmur record while you hold Fn. In Murmur, choose **Allow microphone** and select **Allow** in the macOS prompt. You can also enable Murmur under **System Settings → Privacy & Security → Microphone**.
+2. **Accessibility** lets Murmur detect the global Fn shortcut and insert the transcript in the focused app. In Murmur, choose **Allow Accessibility** and open System Settings. Under **Privacy & Security → Accessibility**, turn on **Murmur**. If it is missing, click **+**, select **Applications → Murmur**, and turn it on. Authenticate if macOS asks.
+3. When Murmur says **Ready to dictate**, click a text field, hold **Fn / 🌐**, speak, and release to insert the text.
+
+### Split installer from GitHub
+
+If you prefer GitHub-hosted files, download and unzip [Download-Murmur-1.3.zip](https://github.com/Gaurvendra/Murmur/releases/download/v1.3.0/Download-Murmur-1.3.zip), then double-click **Download-Murmur.command**. The helper downloads and verifies six parts, assembles **Murmur-1.3.pkg**, and opens Installer. Allow about 20 GB of free space for download, assembly, and installation.
 
 Alternatively, download **part01 through part06** and **SHA256SUMS.txt** from the [release](https://github.com/Gaurvendra/Murmur/releases/tag/v1.3.0) into one empty folder. Open Terminal in that folder and run:
 
