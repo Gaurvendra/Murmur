@@ -1,0 +1,38 @@
+--- a/src/whisper.cpp
++++ b/src/whisper.cpp
+@@ -6804,6 +6804,13 @@
+         }
+     }
+ 
++    // Murmur: reuse the exact same encoded first window for language and text.
++    if (params.audio_ctx < 0 || params.audio_ctx > whisper_n_audio_ctx(ctx)) return -5;
++    state->exp_n_audio_ctx = params.audio_ctx;
++    // Clear padding when the next utterance has a different context length.
++    whisper_kv_cache_clear(state->kv_cross);
++    if (state->kv_pad.buffer) whisper_kv_cache_clear(state->kv_pad);
++    bool encoded_first = false;
+     // auto-detect language if not specified
+     if (params.language == nullptr || strlen(params.language) == 0 || strcmp(params.language, "auto") == 0 || params.detect_language) {
+         std::vector<float> probs(whisper_lang_max_id() + 1, 0.0f);
+@@ -6813,6 +6820,7 @@
+             WHISPER_LOG_ERROR("%s: failed to auto-detect language\n", __func__);
+             return -3;
+         }
++        encoded_first = true;
+         state->lang_id = lang_id;
+         params.language = whisper_lang_str(lang_id);
+ 
+@@ -7013,11 +7021,12 @@
+         }
+ 
+         // encode audio features starting at offset seek
+-        if (!whisper_encode_internal(*ctx, *state, seek, params.n_threads, params.abort_callback, params.abort_callback_user_data)) {
++        if (!(encoded_first && seek == 0) && !whisper_encode_internal(*ctx, *state, seek, params.n_threads, params.abort_callback, params.abort_callback_user_data)) {
+             WHISPER_LOG_ERROR("%s: failed to encode\n", __func__);
+             return -6;
+         }
+ 
++        encoded_first = false;
+         // if there is a very short audio segment left to process, we remove any past prompt since it tends
+         // to confuse the decoder and often make it repeat or hallucinate stuff
+         if (seek > seek_start && seek + 500 >= seek_end) {
