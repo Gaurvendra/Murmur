@@ -57,6 +57,20 @@ Only the selected model runs. Switching models releases the previous engine. Wai
 - **Large v3** exposes **Dictate** and **Translate to English**. Both Turbo variants keep the spoken language.
 - **Advanced** offers Fast, Balanced and Thorough decoding, automatic Metal acceleration and CPU-only operation.
 
+## Edit your dictation with Refine
+
+Refine is a separate offline English writing app for Apple silicon Macs. Murmur works as usual without it. Refine also works with typed text and needs no microphone access.
+
+**To review a transcript before pasting it elsewhere**
+
+1. After installing Refine, open **Advanced** and turn on **Enable Murmur handoff**.
+2. Start with an empty Refine draft and click **Dictate with Murmur**. Keep the draft focused, hold **Fn**, speak, then release.
+3. Murmur inserts the transcript into Refine. Refine automatically edits the next text entered in that field. Review the suggestion, click **Copy** and paste it where you need it.
+
+**To edit text already in another app**, select the words Murmur inserted and press **Option–Command–R**. Choose **Replace** or **Copy**. Refine needs its own Accessibility permission for selected text. If the app does not expose the selection, paste the text into Refine manually.
+
+The handoff is off by default. It does not intercept Fn or automatically rewrite dictation across other apps. To turn it off, disable the handoff in Refine's Advanced settings.
+
 ## Performance
 
 Median processing time over three warmed runs on a 16 GB M3 MacBook Air with Fast decoding and automatic language detection. Each run used a complete recording. These measurements exclude model loading and pasting into the target app.
