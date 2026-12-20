@@ -59,11 +59,11 @@ Only the selected model runs. Switching models releases the previous engine. Wai
 
 ## Edit your dictation with Refine
 
-Refine is a separate offline English writing app for Apple silicon Macs. Murmur works as usual without it. Refine also works with typed text and needs no microphone access.
+[Refine](https://github.com/Gaurvendra/Refine) is a separate offline English writing app for Apple silicon Macs. Murmur works as usual without it. Refine also works with typed text and needs no microphone access.
 
 **To review a transcript before pasting it elsewhere**
 
-1. After installing Refine, open **Advanced** and turn on **Enable Murmur handoff**.
+1. Install [Refine](https://github.com/Gaurvendra/Refine#get-refine). In Refine, open **Advanced** and turn on **Enable Murmur handoff**.
 2. Start with an empty Refine draft and click **Dictate with Murmur**. Keep the draft focused, hold **Fn**, speak, then release.
 3. Murmur inserts the transcript into Refine. Refine automatically edits the next text entered in that field. Review the suggestion, click **Copy** and paste it where you need it.
 
