@@ -27,6 +27,8 @@ final class Wave: NSView {
 }
 
 final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    let library=Library()
+    var destination:AppRule?
     let live = LiveStatus()
     let engine = LocalEngine()
     var began=Date()
@@ -55,9 +57,10 @@ final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         menu.addItem(state)
         menu.addItem(.separator())
-        for (title,action) in [("Copy Last Transcript",#selector(copyLast)),("Settings…",#selector(preferences)),("Quit Murmur",#selector(quit))] {
+        for (title,action) in [("Copy Last Transcript",#selector(copyLast)),("Open Murmur…",#selector(preferences)),("Quit Murmur",#selector(quit))] {
             menu.addItem(withTitle:title,action:action,keyEquivalent:action == #selector(quit) ? "q" : "").target = self
         }
+        menu.insertItem(withTitle:"Pause",action:#selector(pause),keyEquivalent:"",at:3).target=self
         item.menu = menu
         key.changed = { [weak self] down in guard let self, !self.live.testing else { return }; self.toggle(down) }
         engine.notice = { [weak self] status in self?.live.engine=status }
@@ -66,8 +69,15 @@ final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
         preferences()
     }
     func menuNeedsUpdate(_ menu:NSMenu) {
-        state.title = !micOK ? "Allow microphone access" : !key.ready ? "Allow Accessibility access" : wave.busy ? "Transcribing…" : recorder != nil ? "Listening…" : "Hold Fn to dictate"
+        menu.item(at:3)?.title = live.paused ? "Resume" : "Pause"
+        state.title = live.paused ? "Paused" : !micOK ? "Allow microphone access" : !key.ready ? "Allow Accessibility access" : wave.busy ? "Transcribing…" : recorder != nil ? "Listening…" : "Hold Fn to dictate"
         menu.item(at:2)?.isHidden = last.isEmpty
+    }
+    @objc func pause() {
+        guard !live.recording && !live.processing else { return }
+        live.paused.toggle()
+        key.paused=live.paused
+        item.button?.image=NSImage(systemSymbolName:live.paused ? "pause.circle":"waveform",accessibilityDescription:"Murmur")
     }
     @objc func copyLast() { let p = NSPasteboard.general; p.clearContents(); p.setString(last,forType:.string) }
     func settings(_ name:String) { NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_"+name)!) }
@@ -97,11 +107,13 @@ final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
         wave.needsDisplay = true
     }
     func toggle(_ down:Bool, test:Bool = false) {
-        if wave.busy { return }
+        if wave.busy || live.paused { return }
         if down {
             guard recorder == nil else { return }
             guard micOK else { show("Allow microphone access for Murmur"); return }
-            target=NSWorkspace.shared.frontmostApplication?.processIdentifier
+            let front=NSWorkspace.shared.frontmostApplication
+            target=front?.processIdentifier
+            destination=library.rule(for:front)
             do {
                 let r=Capture(Utterance(engine,Options()))
                 try r.start()
@@ -114,6 +126,7 @@ final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 timer = Timer.scheduledTimer(withTimeInterval:1/30,repeats:true) { _ in self.tick() }
             } catch { show("Couldn’t start the microphone") }
         } else if let r=recorder {
+            let duration=Date().timeIntervalSince(began)
             r.stop()
             recorder=nil
             live.recording=false
@@ -124,6 +137,8 @@ final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if preview {live.testText="Transcribing…"}
             r.phrase.finish { result in
                     self.live.processing = false
+                    let rule=self.destination ?? self.library.rule(for:nil)
+                    let result=result.map { self.library.data.render($0,tone:rule.tone) }
                     if preview { self.live.testText = (result == "") ? "No speech detected." : (result ?? "Transcription failed.") }
                     self.wave.busy = false
                     self.timer?.invalidate()
@@ -132,10 +147,14 @@ final class Murmur: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     guard !text.isEmpty else { self.show("No speech detected"); return }
                     self.last = text
                     if preview { return }
+                    if !UserDefaults.standard.bool(forKey:"privateMode") {
+                        self.library.data.entries.insert(Entry(text:text,app:rule.name,duration:duration),at:0)
+                    }
+                    if rule.paste == .copy { self.copyLast(); self.show("Copied"); return }
                     guard self.target == NSWorkspace.shared.frontmostApplication?.processIdentifier, self.key.ready else {
                         self.show("Use Copy Last Transcript in Murmur"); return
                     }
-                    self.key.paste(text)
+                    self.key.paste(text,mode:rule.paste)
             }
         }
     }

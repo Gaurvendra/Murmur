@@ -26,6 +26,7 @@ struct Options {
     var width: String { quality == 2 ? "5" : quality == 1 ? "3" : "1" }
 }
 final class LiveStatus: ObservableObject {
+    @Published var paused=false
     @Published var engine = "Loading…"
     @Published var recording = false
     @Published var processing = false
@@ -42,8 +43,24 @@ struct SettingsView: View {
     @AppStorage("translate") var translate = false
     @State var mic = AVCaptureDevice.authorizationStatus(for:.audio) == .authorized
     @State var access = false
-    @State var advanced = false
-    @State var testing = false
+    @ObservedObject var library:Library
+    @State var launching = true
+    @State var hovered: Page?
+    @State var snippet: Snippet?
+    @State var page:Page = .home
+    @State var query=""
+    @State var heard=""
+    @State var written=""
+    @State var filter=""
+    @State var edit:Entry?
+    @State var clearing=false
+    @State var copied:UUID?
+    @AppStorage("privateMode") var privateMode=false
+    @AppStorage("speed") var speed=40
+    @AppStorage("tone") var tone:Tone = .neutral
+    @AppStorage("paste") var paste:PasteMode = .standard
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Namespace var nav
     @State var requested = false
     @AppStorage("fullContext") var fullContext=false
     @Environment(\.colorScheme) var scheme
@@ -52,6 +69,7 @@ struct SettingsView: View {
     var active:Bool { live.recording || live.processing }
     var ready:Bool { mic && access }
     var status:String {
+        if live.paused { return "Paused" }
         if live.recording { return "Listening" }
         if live.processing { return "Transcribing" }
         if !ready { return "Setup needed" }
@@ -60,37 +78,28 @@ struct SettingsView: View {
         return "Ready to dictate"
     }
     var body: some View {
-        VStack(spacing:0) {
-            banner
-            VStack(alignment:.leading,spacing:12) {
-                if !ready { permissions }
-                HStack {
-                    Text("Whisper model").font(.title3.bold())
-                    Spacer()
-                    Label(live.engine,systemImage:"memorychip").font(.callout).foregroundStyle(.secondary)
-                }
-                HStack(spacing:12) {
-                    ForEach(VoiceModel.allCases,id:\.self) { m in modelButton(m) }
-                }.disabled(active)
-                controls.disabled(active)
-                if testing { testArea }
-            }.padding(.horizontal,24).padding(.vertical,12)
-            Divider()
-            HStack(spacing:12) {
-                Button {
-                    testing.toggle()
-                    if !testing { live.testText = "" }
-                } label: { Label(testing ? "Close test" : "Test dictation",systemImage:"mic") }
-                .disabled(active)
-                Button { advanced.toggle() } label: { Label("Advanced",systemImage:"slider.horizontal.3") }
-                    .popover(isPresented:$advanced) { tuning }
-                    .disabled(active)
-                Spacer()
-                Text("Saved automatically").font(.caption).foregroundStyle(.secondary)
-                Button("Done") { owner.window?.close() }.keyboardShortcut(.defaultAction).disabled(active)
-            }.padding(.horizontal,24).padding(.vertical,15)
-        }.frame(width:700)
-        .background(Color(nsColor:.windowBackgroundColor))
+        ZStack {
+            if launching && live.engine.hasPrefix("Loading") {
+                StartupScreen(model:model).transition(.opacity)
+            } else {
+                dashboard.transition(.opacity)
+            }
+        }
+        .frame(minWidth:900,minHeight:590)
+        .animation(reduceMotion ? nil : .easeInOut(duration:0.32),value:live.engine.hasPrefix("Loading"))
+        .onChange(of:live.engine,initial:true) { _, value in
+            if !value.hasPrefix("Loading") { launching=false }
+        }
+        .sheet(item:$snippet) { draft in SnippetEditor(draft:draft,library:library) }
+        .sheet(item:$edit) { entry in FixEditor(entry:entry,library:library,owner:owner) }
+        .alert("Delete all saved dictations?",isPresented:$clearing) {
+            Button("Cancel",role:.cancel) {}
+            Button("Delete all",role:.destructive) {
+                library.data.entries=[]
+                owner.last=""
+                live.testText=""
+            }
+        }
         .onAppear { access=owner.key.ready; mic=owner.micOK }
         .onChange(of:model) { _,_ in owner.engine.prepare(Options()) }
         .onChange(of:cpuOnly) { _,_ in owner.engine.prepare(Options()) }
@@ -101,25 +110,6 @@ struct SettingsView: View {
             mic=owner.micOK
             access=owner.key.ready
         }
-    }
-    var banner: some View {
-        HStack(spacing:15) {
-            Image(systemName:"waveform").font(.system(size:31,weight:.medium)).foregroundStyle(.mint)
-                .frame(width:54,height:54).background(.mint.opacity(0.13),in:RoundedRectangle(cornerRadius:15))
-            VStack(alignment:.leading,spacing:5) {
-                HStack(spacing:10) {
-                    Text("Murmur").font(.system(size:26,weight:.bold,design:.rounded))
-                    Label("Offline",systemImage:"lock.fill").font(.caption.weight(.medium)).foregroundStyle(.mint)
-                }
-                Text("Hold Fn to speak. Release to insert text.").foregroundStyle(.white.opacity(0.82))
-            }
-            Spacer()
-            HStack(spacing:7) {
-                Circle().fill(ready || active ? Color.mint : .orange).frame(width:8,height:8)
-                Text(status).font(.callout.weight(.medium))
-            }.padding(.horizontal,13).padding(.vertical,8).background(.white.opacity(0.1),in:Capsule())
-        }.foregroundStyle(.white).padding(24)
-            .background(LinearGradient(colors:[Color(red:0.06,green:0.10,blue:0.17),Color(red:0.06,green:0.23,blue:0.25)],startPoint:.leading,endPoint:.trailing))
     }
     var permissions: some View {
         HStack(spacing:14) {
@@ -222,18 +212,18 @@ struct SettingsView: View {
             }
             Divider()
             Button("Restore defaults") { language="auto"; cpuOnly=false; quality=0; model = .original; translate=false; fullContext=false }
-        }.padding(20).frame(width:360)
+        }.padding(18).background(card,in:RoundedRectangle(cornerRadius:14))
     }
     var testArea: some View {
         HStack(spacing:12) {
             Button(live.recording ? "Stop" : "Record test") {
                 if live.recording { owner.toggle(false) }
                 else { owner.toggle(true, test:true) }
-            }.disabled(!mic || live.processing || (live.recording && !live.testing))
+            }.disabled(live.paused || !mic || live.processing || (live.recording && !live.testing))
             ScrollView {
                 Text(live.testText.isEmpty ? (mic ? "Record a short phrase. Your result appears here." : "Allow microphone access first.") : live.testText)
                     .frame(maxWidth:.infinity,alignment:.leading).textSelection(.enabled)
-            }.frame(height:42)
+            }.frame(height:58)
             Button("Copy") { owner.copyLast() }.disabled(active || live.testText.isEmpty || live.testText != owner.last)
         }.padding(12).background(card,in:RoundedRectangle(cornerRadius:12))
     }
@@ -241,9 +231,13 @@ struct SettingsView: View {
 extension Murmur {
     @objc func preferences() {
         if window == nil {
-            let w = NSWindow(contentViewController:NSHostingController(rootView:SettingsView(owner:self,live:live)))
-            w.styleMask = [.titled,.closable,.miniaturizable]
-            w.title = "Murmur Settings"
+            let w = NSWindow(contentViewController:NSHostingController(rootView:SettingsView(owner:self,live:live,library:library)))
+            w.styleMask = [.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView]
+            w.title = "Murmur"
+            w.titleVisibility = .hidden
+            w.titlebarAppearsTransparent=true
+            w.setContentSize(NSSize(width:990,height:700))
+            w.setFrameAutosaveName("MurmurWorkspace")
             w.isReleasedWhenClosed = false
             w.center()
             window = w

@@ -6,6 +6,7 @@ final class Shortcut {
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var monitor: Timer?
+    var paused=false
     private var held = false
     var ready: Bool {
         guard let tap else { return false }
@@ -56,6 +57,7 @@ final class Shortcut {
                     if let tap = owner.tap { CGEvent.tapEnable(tap: tap, enable: true) }
                 } else if type == .flagsChanged,
                           event.getIntegerValueField(.keyboardEventKeycode) == 63 {
+                    if owner.paused { return Unmanaged.passUnretained(event) }
                     owner.update(event.flags.contains(.maskSecondaryFn))
                     return nil
                 }
@@ -84,7 +86,8 @@ final class Shortcut {
         return result
     }
 
-    func paste(_ text: String) {
+    func paste(_ text: String, mode:PasteMode) {
+        if mode == .direct { return typeDirectly(text) }
         precondition(Thread.isMainThread)
         guard !text.isEmpty, AXIsProcessTrusted() else { return }
         let board = NSPasteboard.general
@@ -111,8 +114,8 @@ final class Shortcut {
             return typeDirectly(text)
         }
         let writtenCount = board.changeCount
-        down.flags = .maskCommand
-        up.flags = .maskCommand
+        down.flags = mode == .plain ? [.maskCommand,.maskShift,.maskAlternate] : .maskCommand
+        up.flags = down.flags
         down.post(tap: .cghidEventTap)
         up.post(tap: .cghidEventTap)
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(650)) {
