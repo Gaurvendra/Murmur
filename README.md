@@ -1,33 +1,29 @@
-<p align="center">
-  <img src="assets/dictation.gif" width="100%" alt="Murmur offline dictation demo. Hold Fn to record, then release to insert the transcript in a note.">
-</p>
+<h1 align="center">Murmur · Offline voice typing for Mac</h1>
 
-<h1 align="center">Murmur · Offline dictation for Mac</h1>
-
-<p align="center">Hold <kbd>Fn</kbd> to speak. Release to type at your cursor.<br>Three Whisper models run on your Mac, even with Wi-Fi off.</p>
+<p align="center">Hold <kbd>Fn</kbd> to speak. Release to type at your cursor.<br>Free, unlimited dictation with three Whisper models built in.</p>
 
 <p align="center">
   <strong><a href="https://drive.google.com/uc?export=download&amp;id=1MYuEfX2tEiDmPP_HFTVS4kaJ2tUfID75">↓ Download Murmur 1.4.1</a></strong> &nbsp; · &nbsp; Apple silicon &nbsp; · &nbsp; macOS 14+ &nbsp; · &nbsp; 4.9 GB
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#voice-snippets-and-corrections">Voice snippets</a> &nbsp; · &nbsp; <a href="#privacy">Privacy</a> &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp; <a href="https://github.com/Gaurvendra/Murmur/releases/tag/v1.4.1">Release notes</a> &nbsp; · &nbsp; <a href="CHANGELOG.md">Changelog</a>
+  <a href="#install">Install</a> · <a href="#murmur-vs-wispr-flow">Compare with Wispr Flow</a> · <a href="#screenshots">Screenshots</a> · <a href="#privacy">Privacy</a> · <a href="#build-from-source">Build from source</a>
+</p>
+
+<p align="center">
+  <img src="assets/dictation.gif" width="100%" alt="Murmur offline dictation demo. Hold Fn to record, then release to insert the transcript in a note.">
 </p>
 
 ## Install
 
-[**Download Murmur 1.4.1 for Mac (.dmg, 4.9 GB)**](https://drive.google.com/uc?export=download&id=1MYuEfX2tEiDmPP_HFTVS4kaJ2tUfID75)
+1. [Download the offline DMG](https://drive.google.com/uc?export=download&id=1MYuEfX2tEiDmPP_HFTVS4kaJ2tUfID75). Google Drive may show **Download anyway** because of the file size. [SHA-256 checksum](SHA256SUMS.txt)
+2. Quit any older copy. Open the DMG, drag **Murmur** into **Applications**, then launch it from there.
+3. Allow **Microphone** for recording and enable **Murmur** under **System Settings → Privacy & Security → Accessibility** for Fn and text insertion. When Home says **Ready to dictate**, try holding Fn in a note.
 
-The DMG includes the transcription engine and all three Whisper models. After downloading, you can transfer the DMG to an offline Mac and install it there.
+**If macOS blocks the first launch**, this build lacks Apple notarization. If you trust the download and macOS cannot verify the developer, go to **System Settings → Privacy & Security → Open Anyway** and confirm. Stop if macOS reports damage or malware. [Apple’s guidance](https://support.apple.com/en-us/102445)
 
-1. If Google Drive says the file is too large to scan, choose **Download anyway**.
-2. Quit any running copy of Murmur. Open **Murmur-1.4.1-Offline.dmg**, drag **Murmur** into **Applications**, and open it from Applications.
-
-The installed app uses about 5.3 GB. For an offline install, copy the DMG to an exFAT or APFS drive. The file exceeds the FAT32 size limit. [Verify the DMG checksum](SHA256SUMS.txt).
-
-### First launch on macOS
-
-This build is not Apple-notarized. If macOS says it cannot verify the developer or check Murmur for malicious software, dismiss the alert. If you trust the release download, go to **System Settings → Privacy & Security**, scroll to **Security**, choose **Open Anyway** for Murmur, and confirm. This creates an exception for Murmur. If macOS says the app is damaged or will damage your computer, stop. [Apple’s guidance on opening apps safely](https://support.apple.com/en-us/102445)
+<details>
+<summary>Permission help, upgrading from 1.3 and offline USB installation</summary>
 
 ### Give Murmur permission
 
@@ -37,22 +33,41 @@ This build is not Apple-notarized. If macOS says it cannot verify the developer 
 
 **Upgrading from 1.3?** If Murmur still says **Setup needed** with Accessibility enabled, quit Murmur. Select the old Murmur entry in Accessibility, click **−**, then **+**, choose **Applications → Murmur**, enable it and reopen the app.
 
-## What's new in 1.4.1
+The installed app uses about 5.3 GB. For offline installation, copy the DMG to an exFAT or APFS drive. The file exceeds the FAT32 size limit.
 
-A waveform shows which model is loading when Murmur starts. Once it loads, Home shows readiness or guides you through permissions. Sidebar hover effects, smooth page transitions and animated counters respect Reduce Motion. The resizable window supports light and dark appearances and includes a recording indicator. Click the menu bar waveform and choose **Open Murmur** to return to it.
+</details>
 
-| Page | What you can do |
+## Murmur vs Wispr Flow
+
+| | Murmur | Wispr Flow |
+| --- | --- | --- |
+| Dictation | Runs locally on your Mac, including in airplane mode | Cloud transcription requires a connection |
+| Usage | Free with no word limit | Free weekly allowance, unlimited dictation on Pro |
+| Devices | Apple silicon Macs running macOS 14 or later | Mac, Windows, iOS and Android |
+| Editing | Local replacements, snippets and per-app style rules | Automatic cleanup for grammar, clarity and filler words |
+
+Choose Murmur for offline dictation and control over the speech model. Wispr Flow supports more devices and offers automatic rewriting. See [Wispr Flow’s dictation guide](https://docs.wisprflow.ai/articles/4048537120) and [current plans](https://wisprflow.ai/pricing).
+
+## Screenshots
+
+These screenshots show Murmur’s native Mac interface with sample data. Select any image to see it at full size.
+
+| **Home** | **History** |
 | --- | --- |
-| Home | Check readiness and the loaded model and processor. Pause or resume Fn dictation, record a test, and see recent text, today's words, dictation count and estimated time saved. Pause is also available in the menu bar. |
-| History | Search by text or app, copy a transcript, fix a mistake, delete one entry or clear the list. |
-| Dictionary | Save names, capitalization and phrase replacements. Search, edit or remove rules. Matching ignores case and uses whole words or phrases. |
-| Snippets | Say a saved phrase on its own to insert a multiline template, including the current date or time. Create, copy, edit or delete snippets locally. |
-| Styles | Preview the default style and choose separate styles and insertion methods for individual apps. |
-| Speech model | Select one of three bundled models, check its precision and size, and choose language, decoding accuracy, response mode and GPU or CPU processing. Large v3 also translates speech into English. |
-| Settings | Control local history, reveal the storage folder, adjust typing speed and open macOS permission settings. |
-| About | Check the installed version and read the bundled OpenAI and whisper.cpp licenses. |
+| [![Check readiness, pause dictation and see daily totals](assets/screens/home.png)](assets/screens/home.png) | [![Search, fix and copy saved dictations](assets/screens/history.png)](assets/screens/history.png) |
+| Check readiness, pause dictation and see daily totals | Search, fix and copy saved dictations |
 
-**History is on by default.** Murmur saves text, destination app, timestamp and duration in plain text on your Mac. It discards microphone audio after processing. Turn off **Settings → Save dictations on this Mac** to stop saving new entries. Use **Clear history** to erase previous entries. Tests are excluded. Daily totals use saved entries, and estimated time saved subtracts recording time from typing time at your chosen speed (40 words per minute by default).
+| **Dictionary** | **Snippets** |
+| --- | --- |
+| [![Correct names and recurring phrases](assets/screens/dictionary.png)](assets/screens/dictionary.png) | [![Expand a spoken phrase into a template](assets/screens/snippets.png)](assets/screens/snippets.png) |
+| Correct names and recurring phrases | Expand a spoken phrase into a template |
+
+| **Styles** | **Speech model** |
+| --- | --- |
+| [![Choose tone and paste behavior per app](assets/screens/styles.png)](assets/screens/styles.png) | [![Switch models, languages and processors](assets/screens/speech.png)](assets/screens/speech.png) |
+| Choose tone and paste behavior per app | Switch models, languages and processors |
+
+[Release notes](https://github.com/Gaurvendra/Murmur/releases/tag/v1.4.1) · [Changelog](CHANGELOG.md)
 
 ## Voice snippets and corrections
 
@@ -118,7 +133,9 @@ Two short clips do not establish general recognition accuracy. Results vary with
 
 ## Privacy
 
-History is enabled by default. Turn it off under **Settings → Save dictations on this Mac**. No API key or subscription is required. The local library is stored in `~/Library/Application Support/Murmur/Library.json`. Speech is processed locally in memory. The app keeps the latest transcript in memory until you quit. Standard paste temporarily uses the system clipboard and attempts to restore its prior contents. Clipboard managers and the destination app may retain pasted text. No cloud transcription account is needed.
+**History is on by default.** Murmur saves text, destination app, timestamp and duration in plain text on your Mac. It discards microphone audio after processing. Turn off **Settings → Save dictations on this Mac** to stop saving new entries. Use **Clear history** to erase previous entries. Tests are excluded. Daily totals use saved entries, and estimated time saved subtracts recording time from typing time at your chosen speed (40 words per minute by default).
+
+ No API key or subscription is required. The local library is stored in `~/Library/Application Support/Murmur/Library.json`. Speech is processed locally in memory. The app keeps the latest transcript in memory until you quit. Standard paste temporarily uses the system clipboard and attempts to restore its prior contents. Clipboard managers and the destination app may retain pasted text. No cloud transcription account is needed.
 
 ## Troubleshooting
 
